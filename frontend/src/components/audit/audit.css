@@ -1,0 +1,387 @@
+/* =========================================================================
+   BhavDisha — Judge Audit Mode & Evidence View (Member 4)
+   Uses the tokens defined on .bd-app in TripSheet.css
+   ========================================================================= */
+
+.bd-evidence {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.bd-evidence-head {
+  text-align: center;
+  padding: 8px 4px 0;
+}
+
+.bd-evidence-demo {
+  margin: 10px auto 0;
+  max-width: 620px;
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: var(--bd-ochre-ink);
+  background: var(--bd-ochre-tint);
+  border: 1px solid var(--bd-ochre-border);
+  border-radius: 10px;
+  padding: 7px 12px;
+}
+
+.bd-audit-block {
+  background: var(--bd-surface);
+  border: 1px solid var(--bd-border);
+  border-radius: var(--bd-radius);
+  box-shadow: var(--bd-shadow-sm);
+  padding: 22px;
+}
+
+.bd-audit-h2 {
+  font-family: var(--bd-font-display);
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--bd-forest-deep);
+  margin: 0;
+}
+
+.bd-audit-sub {
+  margin: 5px 0 16px;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--bd-ink-muted);
+}
+
+.bd-audit-note {
+  margin: 12px 0 0;
+  font-size: 0.74rem;
+  line-height: 1.55;
+  color: var(--bd-ink-soft);
+}
+
+/* ---------- Gate ledger ---------- */
+.bd-gate-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(238px, 1fr));
+  gap: 12px;
+}
+
+.bd-gate-card {
+  border: 1px solid var(--bd-border);
+  border-radius: 14px;
+  background: var(--bd-canvas);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bd-gate-card.is-ok { border-color: var(--bd-sage-border); background: var(--bd-sage); }
+.bd-gate-card.is-warn { border-color: var(--bd-ochre-border); background: var(--bd-ochre-tint); }
+.bd-gate-card.is-bad { border-color: var(--bd-terra-border); background: var(--bd-terra-tint); }
+.bd-gate-card.is-muted { background: var(--bd-canvas-deep); }
+
+.bd-gate-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bd-gate-num {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bd-ink-soft);
+}
+
+.bd-gate-status {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--bd-surface);
+  border: 1px solid var(--bd-border-strong);
+  color: var(--bd-ink-muted);
+  white-space: nowrap;
+}
+
+.bd-gate-status.is-ok { color: var(--bd-olive); border-color: var(--bd-sage-border); }
+.bd-gate-status.is-warn { color: var(--bd-ochre-ink); border-color: var(--bd-ochre-border); }
+.bd-gate-status.is-bad { color: var(--bd-terra-ink); border-color: var(--bd-terra-border); }
+
+.bd-gate-name {
+  margin: 0;
+  font-family: var(--bd-font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--bd-forest-deep);
+}
+
+.bd-gate-detail {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--bd-ink-muted);
+}
+
+.bd-gate-metrics {
+  margin: 6px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bd-gate-metric {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.72rem;
+}
+
+.bd-gate-metric dt { color: var(--bd-ink-soft); margin: 0; }
+.bd-gate-metric dd { margin: 0; font-weight: 600; color: var(--bd-ink); text-align: right; }
+
+/* ---------- Ledger table ---------- */
+.bd-ledger-wrap,
+.bd-ablation-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--bd-border);
+  border-radius: 12px;
+}
+
+.bd-ledger,
+.bd-ablation {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.74rem;
+  min-width: 940px;
+}
+
+.bd-ledger th,
+.bd-ablation th {
+  text-align: left;
+  font-weight: 700;
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--bd-ink-soft);
+  background: var(--bd-canvas-deep);
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--bd-border);
+  white-space: nowrap;
+}
+
+.bd-ledger td,
+.bd-ablation td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--bd-border);
+  color: var(--bd-ink-muted);
+  vertical-align: middle;
+}
+
+.bd-ledger tr:last-child td,
+.bd-ablation tr:last-child td { border-bottom: none; }
+
+.bd-ledger th.is-num,
+.bd-ledger td.bd-num,
+.bd-ablation th.is-num { text-align: right; }
+
+.bd-ledger tr.is-blocked td { background: var(--bd-terra-tint); color: var(--bd-terra-ink); }
+
+.bd-row-flag {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--bd-terra-ink);
+}
+
+.bd-vstate {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--bd-sage-border);
+  background: var(--bd-sage);
+  color: var(--bd-olive);
+  white-space: nowrap;
+}
+
+.bd-vstate.is-bad {
+  border-color: var(--bd-terra-border);
+  background: var(--bd-terra-tint);
+  color: var(--bd-terra-ink);
+}
+
+.bd-prov {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--bd-ink-muted);
+  background: var(--bd-canvas-deep);
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+
+/* ---------- Blocked cards ---------- */
+.bd-blocked-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 12px;
+}
+
+.bd-blocked-card {
+  border: 1px solid var(--bd-terra-border);
+  background: var(--bd-terra-tint);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.bd-blocked-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bd-blocked-head h3 {
+  margin: 0;
+  font-family: var(--bd-font-display);
+  font-size: 0.92rem;
+  color: var(--bd-terra-ink);
+}
+
+.bd-blocked-tag {
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #fff;
+  background: var(--bd-terra);
+  padding: 3px 7px;
+  border-radius: 999px;
+}
+
+.bd-blocked-reason {
+  margin: 8px 0;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--bd-terra-ink);
+}
+
+.bd-blocked-raw {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+  font-size: 0.72rem;
+  color: var(--bd-ink-muted);
+}
+
+.bd-blocked-raw dt {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--bd-ink-soft);
+}
+
+.bd-blocked-raw dd { margin: 0 0 2px; }
+
+/* ---------- Data audit ---------- */
+.bd-dataaudit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.bd-dataaudit-cell {
+  border: 1px solid var(--bd-border);
+  border-radius: 12px;
+  background: var(--bd-canvas);
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.bd-dataaudit-label {
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--bd-ink-soft);
+}
+
+.bd-dataaudit-value {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--bd-ink);
+}
+
+.bd-pending-pill {
+  display: inline-block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--bd-ochre-ink);
+  background: var(--bd-ochre-tint);
+  border: 1px dashed var(--bd-ochre-border);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+/* ---------- Ablation table ---------- */
+.bd-ablation td:first-child { color: var(--bd-ink); }
+
+.bd-ablation tr.is-reference td { background: var(--bd-sage); }
+
+.bd-ref-flag {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--bd-olive);
+}
+
+.bd-ablation-divider td {
+  background: var(--bd-canvas-deep);
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--bd-ink-soft);
+}
+
+.bd-integrity-card {
+  margin-top: 16px;
+  border: 1px solid var(--bd-border);
+  border-left: 3px solid var(--bd-gold-deep);
+  border-radius: 12px;
+  background: var(--bd-canvas);
+  padding: 13px 15px;
+}
+
+.bd-integrity-card h3 {
+  margin: 0 0 7px;
+  font-family: var(--bd-font-display);
+  font-size: 0.86rem;
+  color: var(--bd-forest-deep);
+}
+
+.bd-integrity-card p {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.55;
+  color: var(--bd-ink-muted);
+}
+
+@media (max-width: 720px) {
+  .bd-audit-block { padding: 16px; }
+  .bd-evidence { gap: 16px; }
+}

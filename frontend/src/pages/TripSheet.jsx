@@ -10,7 +10,7 @@ import {
   IconUsers,
 } from '../components/farmer/Icons'
 import InputForm from '../components/farmer/InputForm'
-import JudgeAuditSlot from '../components/farmer/JudgeAuditSlot'
+import EvidenceView from './EvidenceView'
 import VerdictCard from '../components/farmer/VerdictCard'
 import { COPY } from '../components/farmer/i18n'
 import { DEFAULT_STATE, PRESETS, computeTripAnalysis } from '../components/farmer/tempMock'
@@ -207,7 +207,7 @@ export default function TripSheet() {
 
         {activeTab === 'audit' && (
           <div className="bd-tabpanel">
-            <JudgeAuditSlot t={t} lang={lang} analysis={analysis} />
+            <EvidenceView analysis={analysis} lang={lang} />
           </div>
         )}
       </main>
