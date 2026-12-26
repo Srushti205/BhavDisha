@@ -183,28 +183,70 @@ def test_all_six_golden_judge_presets():
     assert len(presets) == 6
     by_id = {p["id"]: p["result"] for p in presets}
 
-    # 1. Clear Winner
+    def _cash_by_mandi(res):
+        return {m.mandi_id: round(m.cash.net_cash_rs, 2) for m in res.eligible_mandis}
+
+    # 1. Clear Winner (10 qtl, 0% adat)
     cw = by_id["clear_winner"]
     assert cw.verdict == VerdictType.CLEAR_WINNER
+    assert cw.verdict_sublabel is None
+    assert cw.is_abstained is False
     assert cw.recommended_mandi_id == "lasalgaon"
+    assert cw.runner_up_mandi_id == "pimpalgaon"
     assert round(cw.recommended_net_cash_rs, 2) == 21231.60
+    assert round(cw.runner_up_net_cash_rs, 2) == 20394.72
     assert round(cw.raw_gap_rs, 2) == 836.88
+    assert round(cw.min_profit_lead_m_rs, 2) == 500.00
+    assert _cash_by_mandi(cw) == {
+        "lasalgaon": 21231.60,
+        "pimpalgaon": 20394.72,
+        "yeola": 20107.68,
+    }
     assert cw.marathi_verdict.template_found is True
 
-    # 2. Below Q_min Flip (5 qtl flips to Pimpalgaon)
+    # 2. Below Q_min Flip (5 qtl flips to Pimpalgaon; gap Rs. 241.56 <= Rs. 500 -> Too Close to Call)
     bq = by_id["below_qmin_flip"]
+    assert bq.verdict == VerdictType.TOO_CLOSE_TO_CALL
+    assert bq.verdict_sublabel is None
+    assert bq.is_abstained is True
     assert bq.recommended_mandi_id == "pimpalgaon"
-    assert bq.recommended_net_cash_rs > bq.runner_up_net_cash_rs
+    assert bq.runner_up_mandi_id == "lasalgaon"
+    assert round(bq.recommended_net_cash_rs, 2) == 9737.36
+    assert round(bq.runner_up_net_cash_rs, 2) == 9495.80
+    assert round(bq.raw_gap_rs, 2) == 241.56
+    assert round(bq.min_profit_lead_m_rs, 2) == 500.00
+    assert _cash_by_mandi(bq) == {
+        "pimpalgaon": 9737.36,
+        "lasalgaon": 9495.80,
+        "yeola": 8273.84,
+    }
 
-    # 3. Lasalgaon 4% Adat Flip
+    # 3. Lasalgaon 4% Adat Flip (10 qtl, 4% adat -> Pimpalgaon leads by Rs. 104.30 -> Too Close to Call)
     af = by_id["lasalgaon_adat_flip"]
     assert af.verdict == VerdictType.TOO_CLOSE_TO_CALL
+    assert af.verdict_sublabel is None
+    assert af.is_abstained is True
     assert af.recommended_mandi_id == "pimpalgaon"
+    assert af.runner_up_mandi_id == "lasalgaon"
+    assert round(af.recommended_net_cash_rs, 2) == 20394.72
+    assert round(af.runner_up_net_cash_rs, 2) == 20290.42
     assert round(af.raw_gap_rs, 2) == 104.30
+    assert round(af.min_profit_lead_m_rs, 2) == 500.00
+    assert _cash_by_mandi(af) == {
+        "pimpalgaon": 20394.72,
+        "lasalgaon": 20290.42,
+        "yeola": 20107.68,
+    }
     assert "alert_unverified_commission" in af.warning_keys
 
-    # 4. Variety Blocked
+    # 4. Variety Blocked (Pune Local Rs. 2,600/qtl blocked at Gate 1)
     vb = by_id["variety_blocked"]
+    assert vb.verdict == VerdictType.CLEAR_WINNER
+    assert vb.is_abstained is False
+    assert vb.recommended_mandi_id == "lasalgaon"
+    assert round(vb.recommended_net_cash_rs, 2) == 21231.60
+    assert round(vb.runner_up_net_cash_rs, 2) == 20394.72
+    assert round(vb.raw_gap_rs, 2) == 836.88
     assert any(m.mandi_id == "pune" for m in vb.blocked_mandis)
     assert all(m.mandi_id != "pune" for m in vb.eligible_mandis)
 
@@ -213,11 +255,21 @@ def test_all_six_golden_judge_presets():
     assert sh.eligible_mandis[0].freshness.trading_day_gap == 1
     assert sh.eligible_mandis[0].freshness.is_fresh is True
     assert sh.verdict == VerdictType.CLEAR_WINNER
+    assert sh.is_abstained is False
+    assert sh.recommended_mandi_id == "lasalgaon"
+    assert round(sh.recommended_net_cash_rs, 2) == 21231.60
+    assert round(sh.runner_up_net_cash_rs, 2) == 20394.72
+    assert round(sh.raw_gap_rs, 2) == 836.88
 
-    # 6. Stale Data + V80
+    # 6. Stale Data + V80 (G = 4 trading days -> Call Mandi Before Leaving)
     st = by_id["stale_data_v80"]
     assert st.verdict == VerdictType.CALL_MANDI_BEFORE_LEAVING
+    assert st.verdict_sublabel == "Stale Data"
     assert st.is_abstained is True
+    assert st.eligible_mandis[0].freshness.trading_day_gap == 4
+    assert round(st.recommended_net_cash_rs, 2) == 21231.60
+    assert round(st.runner_up_net_cash_rs, 2) == 20394.72
+    assert round(st.raw_gap_rs, 2) == 836.88
     assert evaluate_preset("stale_data_v80").verdict == VerdictType.CALL_MANDI_BEFORE_LEAVING
 
 
