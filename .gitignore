@@ -15,6 +15,10 @@ build/
 backend/.env
 frontend/.env
 
+# Cached API responses & uploaded CSV archives
+backend/cache/
+backend/uploads/
+
 # Logs
 *.log
 npm-debug.log*

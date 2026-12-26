@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import BuyersContactsTab from '../components/farmer/BuyersContactsTab'
 import CompareGraphsTab from '../components/farmer/CompareGraphsTab'
 import HomeTab from '../components/farmer/HomeTab'
@@ -29,9 +29,33 @@ export default function TripSheet() {
   const [lang, setLang] = useState('en')
   const [activePresetId, setActivePresetId] = useState(PRESETS[0].id)
   const [state, setState] = useState(() => ({ ...DEFAULT_STATE }))
+  const [liveRatesMap, setLiveRatesMap] = useState(null)
+
+  const fetchLiveRates = useCallback(() => {
+    fetch('/api/mandi/rates?commodity=Onion')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data?.markets) return
+        const map = {}
+        data.markets.forEach((m) => {
+          map[m.market_id] = m
+        })
+        setLiveRatesMap(map)
+      })
+      .catch(() => {
+        // Keep Demo fallback when backend is offline
+      })
+  }, [])
+
+  useEffect(() => {
+    fetchLiveRates()
+  }, [fetchLiveRates])
 
   const t = COPY[lang]
-  const analysis = useMemo(() => computeTripAnalysis(state, lang), [state, lang])
+  const analysis = useMemo(
+    () => computeTripAnalysis(state, lang, liveRatesMap),
+    [state, lang, liveRatesMap]
+  )
 
   const handleUpdate = (patch) => {
     setActivePresetId(null)
@@ -207,7 +231,7 @@ export default function TripSheet() {
 
         {activeTab === 'audit' && (
           <div className="bd-tabpanel">
-            <JudgeAuditSlot t={t} lang={lang} analysis={analysis} />
+            <JudgeAuditSlot t={t} lang={lang} analysis={analysis} onRatesUpdated={fetchLiveRates} />
           </div>
         )}
       </main>

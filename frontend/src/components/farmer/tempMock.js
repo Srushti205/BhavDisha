@@ -373,7 +373,7 @@ export function computeCurveSeries({
   return points
 }
 
-export function computeTripAnalysis(rawState = DEFAULT_STATE, lang = 'en') {
+export function computeTripAnalysis(rawState = DEFAULT_STATE, lang = 'en', liveRatesMap = null) {
   const state = { ...DEFAULT_STATE, ...rawState }
   const {
     qty,
@@ -402,7 +402,21 @@ export function computeTripAnalysis(rawState = DEFAULT_STATE, lang = 'en') {
   const hamaliTolai = qty * HAMALI_TOLAI_PER_QTL
 
   const rows = MANDIS.map((mandi) => {
-    const modalPrice = effectiveDataMode === 'stale' ? mandi.staleModalPrice : mandi.modalPrice
+    const liveRate = liveRatesMap?.[mandi.id]
+    const useLive = Boolean(liveRate?.available && effectiveDataMode !== 'stale')
+    const modalPrice = useLive
+      ? liveRate.modal_price
+      : effectiveDataMode === 'stale'
+      ? mandi.staleModalPrice
+      : mandi.modalPrice
+    const sourceEn = useLive
+      ? `${liveRate.source} · ${liveRate.freshness_status}`
+      : mandi.sourceEn
+    const sourceMr = useLive
+      ? `${liveRate.source} · ${liveRate.freshness_status}`
+      : mandi.sourceMr
+    const freshDate = useLive ? liveRate.price_date : mandi.freshDate
+    const freshDateMr = useLive ? liveRate.price_date : mandi.freshDateMr
     const adatRate = mandi.id === 'lasalgaon' && lasalgaonAdat ? LASALGAON_ADAT_RATE : 0
     const freight = calcFreight(mandi, { qty, freightMode, roundTrip, customRent })
 
@@ -417,6 +431,11 @@ export function computeTripAnalysis(rawState = DEFAULT_STATE, lang = 'en') {
 
     return {
       ...mandi,
+      sourceEn,
+      sourceMr,
+      freshDate,
+      freshDateMr,
+      freshnessStatus: useLive ? liveRate.freshness_status : effectiveDataMode === 'stale' ? 'Stale' : 'Demo',
       name: lang === 'mr' ? mandi.nameMr : mandi.nameEn,
       shortName: lang === 'mr' ? mandi.shortMr : mandi.shortEn,
       modalPrice,
